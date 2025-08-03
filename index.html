@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Triliun</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap" rel="stylesheet">
+
+    <style>
+        #target-number {
+            display: flex;
+            flex-wrap: nowrap; 
+            white-space: nowrap;
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(1rem, 5vw, 3rem); /* Dinamis: min 1rem, max 3rem */
+            color: #0d6efd;
+            background: #000;
+            padding: 10px 15px;
+            border-radius: 8px;
+            gap: 0.2em; /* Lebih kecil jaraknya */
+            width: 100%; 
+            justify-content: center; /* Tengah */
+        }
+        .digital-slots {
+            display: inline-flex;           /* bukan flex full width */
+            white-space: nowrap;           /* cegah wrap */
+            overflow-x: auto;              /* kalau nggak muat, scroll horizontal */
+            font-family: 'Orbitron', monospace;
+            font-size: 2.5rem;
+            background: #000;
+            color: #0d6efd;
+            padding: 15px;
+            border-radius: 10px;
+            gap: 5px;
+            max-width: 100%;              /* agar tidak melebar lebih dari layar */
+        }
+        .digit {
+            display: inline-block;
+            width: 0.9em;  /* lebih kecil */
+            text-align: center;
+            background: #111;
+            border-radius: 4px;
+            box-shadow: inset 0 0 3px #000;
+        }
+        .sep {
+            width: 0.4em;
+            text-align: center;
+            color: #444;
+        }
+
+        /* Responsif: kecilkan font di layar sempit */
+        @media (max-width: 600px) {
+            .digital-slots {
+                font-size: 1.5rem;
+                gap: 3px;
+                padding: 8px;
+            }
+        }
+    </style>
+
+</head>
+<body class="bg-light">
+
+<div class="container py-4">
+    <h1 class="text-center mb-4">Triliun</h1>
+
+    <div class="row mb-3">
+        <div class="col text-center">
+            <h5>Skor: <span id="score">0</span></h5>
+            <h5>Waktu: <span id="timer">60</span> detik</h5>
+        </div>
+    </div>
+
+    <!-- Bagian Angka -->
+    <div class="row mb-3">
+        <div class="col text-center">
+            <div class="display-4 fw-bold text-primary" id="target-number">
+                <span class="digit">_</span><span class="digit">_</span><span class="digit">_</span><span class="sep">.</span>
+                <span class="digit">_</span><span class="digit">_</span><span class="digit">_</span><span class="sep">.</span>
+                <span class="digit">_</span><span class="digit">_</span><span class="digit">_</span><span class="sep">.</span>
+                <span class="digit">_</span><span class="digit">_</span><span class="digit">_</span><span class="sep">.</span>
+                <span class="digit">_</span><span class="digit">_</span><span class="digit">_</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-3 text-center">
+        <div class="col">
+            <label>Pilih Kesulitan:</label>
+            <select id="difficulty" class="form-select w-auto d-inline-block">
+                <option value="mudah">Mudah</option>
+                <option value="sedang" selected>Sedang</option>
+                <option value="sulit">Sulit</option>
+            </select>
+        </div>
+    </div>
+
+
+    <!-- Tombol untuk Munculkan Angka -->
+    <div class="row mb-4">
+        <div class="col text-center">
+            <button id="start-btn" class="btn btn-info">Mulai</button>
+        </div>
+    </div>
+
+    <!-- Area Hasil Klik -->
+    <div class="row mb-3">
+        <div class="col text-center">
+            <div class="border rounded p-3 bg-white" style="min-height: 60px;">
+                <span id="hasil-kata" class="text-secondary">Klik tombol untuk mulai...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tombol Hapus & Reset -->
+    <div class="row mb-4">
+        <div class="col text-center">
+            <button id="hapus-btn" class="btn btn-warning me-2">Hapus</button>
+            <button id="reset-btn" class="btn btn-danger">Reset</button>
+        </div>
+    </div>
+
+    <!-- Tombol Pilihan -->
+    <div class="row mb-4">
+        <!-- Kolom Angka Dasar -->
+        <div class="col-12 col-lg-6 mb-3">
+            <h5 class="text-center mb-2">Angka Dasar</h5>
+            <div class="row g-2">
+                <!-- Baris 1 -->
+                <div class="col-4"><button class="btn btn-outline-primary w-100 word-btn">nol</button></div>
+                <div class="col-4"><button class="btn btn-outline-primary w-100 word-btn">satu</button></div>
+                <div class="col-4"><button class="btn btn-outline-primary w-100 word-btn">dua</button></div>
+                <!-- Baris 2 -->
+                <div class="col-4"><button class="btn btn-outline-primary w-100 word-btn">tiga</button></div>
+                <div class="col-4"><button class="btn btn-outline-primary w-100 word-btn">empat</button></div>
+                <div class="col-4"><button class="btn btn-outline-primary w-100 word-btn">lima</button></div>
+                <!-- Baris 3 -->
+                <div class="col-4"><button class="btn btn-outline-primary w-100 word-btn">enam</button></div>
+                <div class="col-4"><button class="btn btn-outline-primary w-100 word-btn">tujuh</button></div>
+                <div class="col-4"><button class="btn btn-outline-primary w-100 word-btn">delapan</button></div>
+                <!-- Baris 4 -->
+                <div class="col-4"><button class="btn btn-outline-primary w-100 word-btn">sembilan</button></div>
+            </div>
+        </div>
+
+        <!-- Kolom Satuan -->
+        <div class="col-6 col-lg-3 mb-3">
+            <h5 class="text-center mb-2">Satuan</h5>
+            <div class="row g-2">
+                <!-- Baris 1 -->
+                <div class="col-6"><button class="btn btn-outline-secondary w-100 word-btn">puluh</button></div>
+                <div class="col-6"><button class="btn btn-outline-secondary w-100 word-btn">belas</button></div>
+                <!-- Baris 2 -->
+                <div class="col-6"><button class="btn btn-outline-secondary w-100 word-btn">ratus</button></div>
+                <div class="col-6"><button class="btn btn-outline-secondary w-100 word-btn">ribu</button></div>
+                <!-- Baris 3 -->
+                <div class="col-6"><button class="btn btn-outline-secondary w-100 word-btn">juta</button></div>
+                <div class="col-6"><button class="btn btn-outline-secondary w-100 word-btn">miliar</button></div>
+                <!-- Baris 4 -->
+                <div class="col-6"><button class="btn btn-outline-secondary w-100 word-btn">triliun</button></div>
+            </div>
+        </div>
+
+        <!-- Kolom Spesial -->
+        <div class="col-6 col-lg-3 mb-3">
+            <h5 class="text-center mb-2">Khusus</h5>
+            <div class="row g-2">
+                <!-- Baris 1 -->
+                <div class="col-12"><button class="btn btn-outline-dark w-100 word-btn">sepuluh</button></div>
+                <!-- Baris 2 -->
+                <div class="col-12"><button class="btn btn-outline-dark w-100 word-btn">sebelas</button></div>
+                <!-- Baris 3 -->
+                <div class="col-12"><button class="btn btn-outline-dark w-100 word-btn">seratus</button></div>
+                <!-- Baris 4 -->
+                <div class="col-12"><button class="btn btn-outline-dark w-100 word-btn">seribu</button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tombol Submit -->
+    <div class="row mb-3">
+        <div class="col text-center">
+            <button id="submit-btn" class="btn btn-success btn-lg px-5">Submit</button>
+        </div>
+    </div>
+
+    <!-- Hasil Pengecekan -->
+    <div class="row">
+        <div class="col text-center">
+            <div id="feedback" class="fw-bold fs-5"></div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const hasilKata = document.getElementById('hasil-kata');
+        const wordButtons = document.querySelectorAll('.word-btn');
+        const startBtn = document.getElementById('start-btn');
+        const hapusBtn = document.getElementById('hapus-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const feedback = document.getElementById('feedback');
+        const scoreElement = document.getElementById('score');
+        const timerElement = document.getElementById('timer');
+        const difficultyElement = document.getElementById('difficulty');
+
+        let kataArray = [];
+        let targetNumber = null;
+        let score = 0;
+        let timer = 60;
+        let timerInterval = null;
+        let gameActive = false;
+
+        // Event tombol mulai/akhiri
+        startBtn.addEventListener('click', () => {
+            if (!gameActive) {
+                startGame();
+                disableInputs(false);
+            } else {
+                endGame("Game diakhiri! Jawaban benar: " + terbilang(targetNumber));
+            }
+        });
+
+        // Event tombol kata
+        wordButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                if (hasilKata.classList.contains('text-secondary')) {
+                    hasilKata.classList.remove('text-secondary');
+                    kataArray = [];
+                }
+                kataArray.push(button.textContent);
+                hasilKata.textContent = kataArray.join(' ');
+            });
+        });
+
+        // Hapus kata terakhir
+        hapusBtn.addEventListener('click', () => {
+            if (kataArray.length > 0) {
+                kataArray.pop();
+                if (kataArray.length === 0) {
+                    hasilKata.textContent = 'Klik tombol untuk mulai...';
+                    hasilKata.classList.add('text-secondary');
+                } else {
+                    hasilKata.textContent = kataArray.join(' ');
+                }
+            }
+        });
+
+        // Reset input
+        resetBtn.addEventListener('click', () => {
+            kataArray = [];
+            hasilKata.textContent = 'Klik tombol untuk mulai...';
+            hasilKata.classList.add('text-secondary');
+            feedback.textContent = '';
+        });
+
+        // Submit jawaban
+        submitBtn.addEventListener('click', () => {
+            if (!gameActive) return;
+
+            const jawabanUser = kataArray.join(" ").trim();
+            const jawabanBenar = terbilang(targetNumber);
+
+            if (jawabanUser === jawabanBenar) {
+                feedback.textContent = "✅ Benar!";
+                feedback.className = "fw-bold fs-5 text-success";
+                score += 10;
+                scoreElement.textContent = score;
+                updateTargetNumber();
+            } else {
+                feedback.textContent = "❌ Salah! Coba lagi.";
+                feedback.className = "fw-bold fs-5 text-danger";
+            }
+        });
+
+        function updateTargetNumber() {
+            const difficulty = difficultyElement.value;
+            let randomNumber = generateRandomNumberByDifficulty(difficulty);
+            targetNumber = randomNumber;
+
+            const digits = document.querySelectorAll('#target-number .digit');
+            randomNumber.split('').forEach((digit, i) => {
+                digits[i].textContent = digit;
+            });
+
+            hasilKata.textContent = 'Klik tombol untuk mulai...';
+            hasilKata.classList.add('text-secondary');
+            kataArray = [];
+            feedback.textContent = '';
+        }
+
+
+        function startGame() {
+            score = 0;
+            scoreElement.textContent = score;
+            timer = 60;
+            timerElement.textContent = timer;
+            gameActive = true;
+            startBtn.textContent = "Akhiri";
+            disableInputs(false);
+            difficultyElement.disabled = true;
+
+            updateTargetNumber();
+            timerInterval = setInterval(() => {
+                timer--;
+                timerElement.textContent = timer;
+                if (timer <= 0) {
+                    endGame("⏰ Waktu habis! Jawaban benar: " + terbilang(targetNumber));
+                }
+            }, 1000);
+        }
+
+        function endGame(message) {
+            clearInterval(timerInterval);
+            gameActive = false;
+            feedback.textContent = message;
+            feedback.className = "fw-bold fs-5 text-info";
+            startBtn.textContent = "Mulai Lagi";
+            disableInputs(true);
+
+            difficultyElement.disabled = false;
+        }
+
+        function disableInputs(state) {
+            wordButtons.forEach(btn => btn.disabled = state);
+            submitBtn.disabled = state;
+            hapusBtn.disabled = state;
+            resetBtn.disabled = state;
+        }
+    });
+
+    function terbilang(num) {
+        const satuan = ["", "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh", "delapan", "sembilan"];
+        const tingkat = ["", "ribu", "juta", "miliar", "triliun"];
+
+        num = num.toString();
+        if (num === "0") return "nol";
+
+        let result = [];
+        let angka = num.split("").reverse().join("");
+        let groups = angka.match(/.{1,3}/g);
+        for (let i = 0; i < groups.length; i++) {
+            let n = groups[i].split("").reverse().join("");
+            let nInt = parseInt(n);
+            if (nInt === 0) continue;
+
+            let words = [];
+            let ratusan = parseInt(n[0] || 0);
+            let puluhan = parseInt(n[1] || 0);
+            let satuanAngka = parseInt(n[2] || 0);
+
+            if (n.length === 3) {
+                if (ratusan === 1) words.push("seratus");
+                else if (ratusan > 1) words.push(satuan[ratusan] + " ratus");
+            }
+            if (puluhan > 0) {
+                if (puluhan === 1) {
+                    if (satuanAngka === 0) words.push("sepuluh");
+                    else if (satuanAngka === 1) words.push("sebelas");
+                    else words.push(satuan[satuanAngka] + " belas");
+                    satuanAngka = 0;
+                } else {
+                    words.push(satuan[puluhan] + " puluh");
+                }
+            }
+            if (satuanAngka > 0) words.push(satuan[satuanAngka]);
+
+            words.push(tingkat[i]);
+            result.unshift(words.join(" "));
+        }
+        return result.join(" ").trim().replace(/\s+/g, " ");
+    }
+
+    function generateRandomNumberByDifficulty(difficulty) {
+    let groups = [];
+
+    if (difficulty === 'mudah') {
+        // Pola yang valid
+        const easyPatterns = [
+            [true, true, true, false, false],   // triliun, miliar, juta aktif
+            [false, true, true, true, false],   // miliar, juta, ribu aktif
+            [false, false, true, true, true]    // juta, ribu, satuan aktif
+        ];
+        
+        const pattern = easyPatterns[Math.floor(Math.random() * easyPatterns.length)];
+        
+        for (let i = 0; i < 5; i++) {
+            if (pattern[i]) {
+                // Angka random antara 100-999 (agar selalu 3 digit)
+                groups.push(String(Math.floor(Math.random() * 900) + 100));
+            } else {
+                groups.push('000');
+            }
+        }
+    } 
+    else if (difficulty === 'sedang') {
+        // Difficulty sedang: full acak 15 digit
+        for (let i = 0; i < 5; i++) {
+            groups.push(String(Math.floor(Math.random() * 900) + 100));
+        }
+    } 
+    else if (difficulty === 'sulit') {
+        const digits = new Array(15).fill(null);
+
+        const zeroCount = Math.floor(Math.random() * 5) + 6; // 6-10 nol
+        const zeroPositions = [];
+
+        // Pilih posisi nol acak
+        while (zeroPositions.length < zeroCount) {
+            const pos = Math.floor(Math.random() * 15);
+            if (!zeroPositions.includes(pos)) zeroPositions.push(pos);
+        }
+
+        // Isi nol
+        zeroPositions.forEach(pos => digits[pos] = '0');
+
+        // Isi sisanya dengan angka acak 1-9
+        for (let i = 0; i < 15; i++) {
+            if (digits[i] === null) {
+                digits[i] = String(Math.floor(Math.random() * 9) + 1);
+            }
+        }
+
+        // Pastikan 3 digit pertama tidak semua nol
+        if (digits[0] === '0' && digits[1] === '0' && digits[2] === '0') {
+            // Pilih salah satu index dari 0-2 secara acak dan ubah jadi angka 1-9
+            const idx = Math.floor(Math.random() * 3);
+            digits[idx] = String(Math.floor(Math.random() * 9) + 1);
+        }
+
+        return digits.join('');
+    }
+
+
+    return groups.join('');
+}
+
+</script>
+</body>
+</html>
